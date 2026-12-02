@@ -22,6 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -46,75 +47,128 @@
 </script>
 <style>
   /* Échelle : texte 16px, secondaire 14.4px (.9rem), UI Inter 14px / 12.5px.
-     Espacements : 2 · 4 · 8 · 12 · 24 · 32px. */
+     Espacements : 2 · 4 · 8 · 12 · 24 · 32px. Grille commune : colonne gauche 200px + 20px. */
   :root{
     --bg:#fcfcfa; --fg:#1c1d21; --muted:#686a72; --accent:#1b2f5e; --line:#e6e4df;
     /* Cases : bleu et bordeaux du logo (#2f3b87, #4c0e11), paliers bien séparés */
     --m1:#9aa5df; --m2:#5f6cbf; --m3:#2f3b87; --at:#7a161d;
     --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
     --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --col:200px; --gap:20px;
+    --ease:cubic-bezier(.2,.7,.2,1); --spring:cubic-bezier(.3,1.5,.5,1);
   }
   @media (prefers-color-scheme: dark){
     :root{ --bg:#15161a; --fg:#e9e9ec; --muted:#9c9ea7; --accent:#9db3e0; --line:#2a2c32;
            --m1:#48539a; --m2:#7482d4; --m3:#b4bff7; --at:#d0646c; }
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth;interpolate-size:allow-keywords}
   body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--serif);font-optical-sizing:none;font-variation-settings:"opsz" 30;
        letter-spacing:-.006em;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
   a{color:var(--accent);text-decoration:none}
   a:hover{text-decoration:underline;text-underline-offset:3px}
   a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
-  nav,.btns,summary,dt,footer{font-family:var(--sans);letter-spacing:0}
+  nav,.btns,summary,.venue,.stats span,.award .org,.links,footer{font-family:var(--sans);letter-spacing:0}
 
-  /* Header */
-  header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:10}
-  nav{max-width:860px;margin:0 auto;padding:12px 24px;display:flex;gap:22px;align-items:baseline;flex-wrap:wrap;font-size:14px}
-  nav a{color:var(--muted)}
+  /* Header : translucide, filet + ombre seulement après scroll */
+  header{position:sticky;top:0;z-index:10;background:transparent;border-bottom:1px solid transparent;transition:background-color .2s,border-color .2s,box-shadow .2s}
+  header.scrolled{background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(12px);backdrop-filter:saturate(1.6) blur(12px);
+         border-bottom-color:var(--line);box-shadow:0 8px 24px -20px rgb(0 0 0 / .35)}
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header.scrolled{background:var(--bg)}}
+  nav{max-width:860px;margin:0 auto;padding:8px 24px;display:flex;gap:22px;align-items:center;flex-wrap:wrap;font-size:14px}
+  nav a{position:relative;color:var(--muted);transition:color .15s}
   nav a:hover{color:var(--fg);text-decoration:none}
-  nav .brand{font-family:var(--serif);letter-spacing:-.006em;font-weight:600;font-size:17px;margin-right:auto;color:var(--fg)}
+  nav a:not(.brand)::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:1.5px;background:var(--accent);
+         transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
+  nav a.active{color:var(--fg)}
+  nav a.active::after{transform:scaleX(1)}
+  nav .brand{display:inline-flex;align-items:center;gap:10px;font-family:var(--serif);letter-spacing:-.006em;font-weight:600;font-size:17px;margin-right:auto;color:var(--fg)}
+  /* Logo de la nav : apparaît dès qu'on scrolle */
+  nav .brand img{flex:none;width:38px;height:38px;border-radius:50%;max-width:0;margin-right:-10px;opacity:0;
+         transition:max-width .3s var(--ease),margin-right .3s var(--ease),opacity .3s}
+  header.scrolled .brand img{max-width:38px;margin-right:0;opacity:1}
 
   main{max-width:860px;margin:0 auto;padding:0 24px}
 
   /* Hero */
-  .hero{display:grid;grid-template-columns:auto 1fr;gap:32px;align-items:center;padding-top:40px}
-  .hero img{width:200px;height:200px;border-radius:50%;object-fit:cover;background:var(--line)}
-  h1{font-size:2.4rem;font-weight:600;letter-spacing:-.015em;line-height:1.1;margin:0 0 8px}
-  .role{margin:0;color:var(--muted)}
-  .role strong{color:var(--fg);font-weight:600}
-  .btns{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;font-size:14px}
-  .btns a{border:1px solid var(--accent);border-radius:6px;padding:7px 14px;line-height:1.4}
+  .hero{position:relative;padding-top:76px}
+  /* Accroche en romain, nom en gras : le nom reste le titre principal */
+  .tagline{font-size:clamp(1.85rem,4.2vw,2.75rem);font-weight:400;line-height:1.1;letter-spacing:-.02em;font-variation-settings:"opsz" 60;margin:0 0 36px}
+  .tagline span{display:block}
+  .tagline em{display:block;margin-top:.25em;font-size:.7em;font-weight:400;line-height:1.15;color:var(--accent);letter-spacing:-.015em}
+  /* Bloc identité : texte + boutons à gauche, logo en grand à droite */
+  .who{display:grid;grid-template-columns:1fr auto;grid-template-areas:"intro logo" "btns logo";column-gap:40px;align-items:center}
+  .who .intro{grid-area:intro}
+  .who .btns{grid-area:btns}
+  .logo{grid-area:logo;width:136px;height:136px;border-radius:50%;margin-right:8px;
+        box-shadow:0 0 0 10px color-mix(in srgb,var(--m2) 7%,transparent),0 0 90px 24px color-mix(in srgb,var(--m2) 16%,transparent)}
+  img.missing{background:var(--line)}
+  .intro{max-width:40em}
+  .intro h1{margin:0 0 6px;font-size:clamp(2rem,4.6vw,3rem);font-weight:600;line-height:1.05;letter-spacing:-.02em;font-variation-settings:"opsz" 60}
+  .intro p{margin:0;font-size:1.12rem;line-height:1.5;color:var(--muted)}
+  .btns{margin-top:22px;display:flex;gap:8px;flex-wrap:wrap;font-size:14px}
+  .btns a{border:1px solid var(--accent);border-radius:6px;padding:7px 14px;line-height:1.4;transition:opacity .15s}
   .btns a.primary{background:var(--accent);color:var(--bg)}
   .btns a:hover{text-decoration:none;opacity:.85}
 
-  /* Sections */
-  section{padding-top:32px;scroll-margin-top:var(--sm,56px)}
-  h2{font-size:1.55rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;margin:0 0 12px}
-  h3{font-size:1.1rem;font-weight:400;font-style:italic;color:var(--muted);line-height:1.25;margin:18px 0 8px}
-  h2 + h3{margin-top:0}
-  h2 .u{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:3px;text-underline-offset:6px;text-decoration-skip-ink:none}
-  p{margin:0 0 12px}
-  ul{padding-left:1.2em;margin:0}
-  li{margin:0}
-  section > :last-child,.entry:last-child{margin-bottom:0}
+  /* Frise : 16 cases par ligne (2 lignes pour 31 dossiers) */
+  .strip{display:flex;flex-wrap:wrap;gap:4px;max-width:236px;margin-top:9px}
+  .strip .m{width:11px;height:11px;margin-top:0}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:44px 0 0;padding-top:20px;border-top:1px solid var(--line)}
+  .stats > div{display:flex;flex-direction:column}
+  .stats b{font-size:2.6rem;font-weight:600;line-height:1;letter-spacing:-.025em;font-variant-numeric:lining-nums tabular-nums;font-variation-settings:"opsz" 60}
+  .stats .lab{margin-top:8px;font-size:13.5px;font-weight:500;line-height:1.35;color:var(--fg)}
+  .stats .det{margin-top:3px;font-size:12.5px;line-height:1.45;color:var(--muted)}
+  .cited{margin:24px 0 0;font-size:.95rem;line-height:1.5;color:var(--muted)}
+  .cited i{color:var(--fg)}
 
-  /* Entrées (publications, policy) */
-  .entry{margin:0 0 12px}
+  /* Sections */
+  section{padding-top:72px;scroll-margin-top:var(--sm,56px)}
+  h2{font-size:1.7rem;font-weight:600;letter-spacing:-.015em;line-height:1.25;font-variation-settings:"opsz" 48;margin:0 0 16px}
+  h2 .u{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:3px;text-underline-offset:7px;text-decoration-skip-ink:none}
+  h3{font-size:1.1rem;font-weight:400;font-style:italic;color:var(--muted);line-height:1.25;margin:28px 0 8px}
+  h2 + h3{margin-top:0}
+  p{margin:0 0 12px}
+  section > :last-child{margin-bottom:0}
+
+  /* Prix : bande de 3 colonnes égales séparées par des filets */
+  .awards{display:grid;grid-template-columns:repeat(3,1fr);margin-top:24px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .award{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:6px;align-content:start;padding:16px 20px 18px}
+  .award + .award{border-left:1px solid var(--line)}
+  .award:first-child{padding-left:0}
+  .award:last-child{padding-right:0}
+  .award .org{grid-row:1;align-self:end;font-size:11px;font-weight:500;line-height:1.45;letter-spacing:.07em;text-transform:uppercase;color:var(--accent)}
+  .award b{grid-row:2;font-size:1.05rem;font-weight:600;line-height:1.35}
+
+  /* Entrées (publications, policy) : libellé de groupe dans la colonne gauche (même grille que la matrice), collant au scroll */
+  .group{display:grid;grid-template-columns:var(--col) 1fr;column-gap:var(--gap)}
+  .group + .group{margin-top:36px}
+  .group h3{position:sticky;top:var(--sm,56px);align-self:start;margin:0;padding-top:13px}
+  .list{border-bottom:1px solid var(--line)}
+  .entry{position:relative;padding:14px 0;border-top:1px solid var(--line)}
+  .entry::before{content:"";position:absolute;left:calc(var(--gap) / -2 - 1px);top:16px;bottom:16px;width:2px;border-radius:1px;background:var(--accent);
+         opacity:0;transform:scaleY(.4);transition:opacity .2s,transform .25s var(--ease)}
+  .entry:hover::before{opacity:1;transform:none}
+  .venue{display:block;margin-bottom:3px;font-size:11px;font-weight:500;line-height:1.5;letter-spacing:.07em;text-transform:uppercase;color:var(--accent)}
   .t{display:block;font-weight:600;color:var(--fg);line-height:1.4}
   a.t{text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:text-decoration-color .15s,color .15s}
   a.t:hover{color:var(--accent);text-decoration-color:var(--accent)}
+  a.t::after{content:"↗";display:inline-block;margin-left:.3em;font:400 .78em/1 var(--sans);color:var(--muted);transition:transform .2s var(--ease),color .15s}
+  a.t:hover::after{color:var(--accent);transform:translate(2px,-2px)}
   .meta,.cov{margin:2px 0 0;font-size:.9rem;line-height:1.5;color:var(--muted)}
 
   details{margin-top:4px}
   summary{cursor:pointer;list-style:none;display:block;width:fit-content;font-size:12.5px;line-height:1.5;color:var(--accent)}
   summary::-webkit-details-marker{display:none}
-  summary::before{content:"▸";display:inline-block;margin-right:6px;transition:transform .15s}
+  summary::before{content:"▸";display:inline-block;margin-right:6px;transition:transform .2s var(--ease)}
   details[open] summary::before{transform:rotate(90deg)}
+  details::details-content{block-size:0;overflow:clip;transition:block-size .3s var(--ease),content-visibility .3s allow-discrete}
+  details[open]::details-content{block-size:auto}
   details p{margin:4px 0 0;font-size:.9rem;line-height:1.55}
 
   /* Cases */
   .cases-lead{margin:0 0 16px}
-  .cm,.lg{display:grid;grid-template-columns:200px 1fr;column-gap:20px;font-family:var(--sans);letter-spacing:0}
+  .cm,.lg{display:grid;grid-template-columns:var(--col) 1fr;column-gap:var(--gap);font-family:var(--sans);letter-spacing:0}
   .cm .sec,.cm .cell{border-top:1px solid var(--line);padding:7px 0}
   .cm .sec:nth-last-child(2),.cm .cell:last-child{border-bottom:1px solid var(--line)}
   .cm .sec{font-size:14px;line-height:1.35;color:var(--muted)}
@@ -142,34 +196,52 @@
   .tip b{display:block;font-weight:500}
 
   /* Contact */
-  dl{display:grid;grid-template-columns:110px 1fr;gap:4px 16px;align-items:baseline;margin:0}
-  dt{font-size:14px;color:var(--muted)}
-  dd{margin:0}
+  .links{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:14px}
 
   /* Footer */
-  footer{max-width:860px;margin:0 auto;padding:40px 24px;font-size:12.5px;color:var(--muted);
-         display:flex;align-items:center;gap:16px}
-  footer p{margin:0;line-height:1.5}
-  footer .mark{flex:none;display:block;line-height:0;border-radius:50%}
-  footer .mark img{width:44px;height:44px;transition:opacity .15s}
-  footer .mark:hover img{opacity:.75}
+  footer{max-width:860px;margin:72px auto 0;padding:0 24px 40px}
+  footer p{margin:0;padding-top:20px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.5;color:var(--muted)}
+
+  /* Animations d'entrée (désactivées si prefers-reduced-motion) */
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}}
+  @keyframes pop{from{opacity:0;transform:scale(.3)}}
+  .js .rise{animation:rise .8s var(--ease) backwards;animation-delay:calc(var(--d,0) * 90ms + 60ms)}
+  .js .strip .m{animation:pop .45s var(--spring) backwards;animation-delay:calc(var(--i) * 22ms + 750ms)}
+  /* La frise se déplie : cases en ligne, puis chacune descend dans la ligne de son secteur */
+  .js .cases:not(.in) .cm .m{opacity:0}
+  .js .cases .cm .sec,.js .cases .cm .cell,.js .cases .lg{transition:opacity .6s var(--ease),border-color .6s var(--ease)}
+  .js .cases:not(.done) .cm .sec,.js .cases:not(.done) .lg{opacity:0}
+  .js .cases:not(.done) .cm .sec,.js .cases:not(.done) .cm .cell{border-color:transparent}
 
   @media (max-width:560px){
+    :root{--col:112px;--gap:12px}
     nav{gap:6px 12px;padding:10px 24px;font-size:13.5px}
     nav .brand{flex-basis:100%}
     nav .nav-cv{display:none}
-    section{scroll-margin-top:var(--sm,84px)}
-    .hero{grid-template-columns:1fr;gap:16px;padding-top:24px}
-    .hero img{width:150px;height:150px}
-    h1{font-size:2.1rem}
-    dl{grid-template-columns:90px 1fr}
-    .cm,.lg{grid-template-columns:112px 1fr;column-gap:12px}
+    section{padding-top:56px;scroll-margin-top:var(--sm,84px)}
+    .hero{padding-top:44px}
+    .who{grid-template-columns:56px 1fr;grid-template-areas:"logo intro" "btns btns";column-gap:14px;align-items:start}
+    .logo{width:56px;height:56px;margin:4px 0 0;box-shadow:0 0 0 5px color-mix(in srgb,var(--m2) 7%,transparent),0 0 36px 8px color-mix(in srgb,var(--m2) 14%,transparent)}
+    .stats{grid-template-columns:1fr;gap:18px}
+    .stats{margin-top:36px}
+    .stats > div{display:grid;grid-template-columns:72px 1fr;column-gap:12px;align-items:baseline}
+    .stats b{grid-row:span 3;font-size:2.2rem}
+    .strip{max-width:252px}
+    .strip .m{width:12px;height:12px}
+    .stats .lab{margin-top:0}
+    .awards{grid-template-columns:1fr}
+    .award{display:flex;flex-direction:column;gap:6px;padding:14px 0}
+    .award .org{order:-1;align-self:auto}
+    .award + .award{border-left:0;border-top:1px solid var(--line)}
+    .group{grid-template-columns:1fr}
+    .group h3{position:static;padding:0 0 8px}
+    .entry::before{display:none}
     .m{width:12px;height:12px;margin-top:2px}
     .m.gap{margin-left:6px}
   }
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
-    *{transition:none!important}
+    *{transition:none!important;animation:none!important}
   }
 </style>
 </head>
@@ -177,42 +249,55 @@
 
 <header>
   <nav>
-    <span class="brand">Baptiste Souillard</span>
+    <a class="brand" href="#"><img src="bs_logo.png" alt="" width="38" height="38" onerror="this.onerror=null;this.classList.add('missing');this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E'">Baptiste Souillard</a>
     <a href="#about">About</a>
     <a href="#cases">Competition practice</a>
     <a href="#research">Research</a>
     <a href="#policy">Policy &amp; media</a>
     <a href="#contact">Contact</a>
-    <a class="nav-cv" href="https://github.com/baptiste-souillard/baptiste-souillard.github.io/blob/main/Resume%20Baptiste%20Souillard.pdf?raw=true">Resume</a>
+    <a class="nav-cv" href="Resume%20Baptiste%20Souillard.pdf">Resume</a>
   </nav>
 </header>
 
 <main>
 
 <div class="hero">
-  <img src="bs_logo.png" alt="Baptiste Souillard">
-  <div>
-    <h1>Baptiste Souillard</h1>
-    <p class="role"><strong>Senior Economist</strong>, Chief Economist Team<br>Belgian Competition Authority</p>
-    <p class="role">PhD in Economics, ULB · Eng in Statistics, ENSAE&nbsp;Paris</p>
-    <div class="btns">
-      <a class="primary" href="https://github.com/baptiste-souillard/baptiste-souillard.github.io/blob/main/Resume%20Baptiste%20Souillard.pdf?raw=true">Resume</a>
-      <a href="mailto:baptiste.souillard@bma-abc.be">Email</a>
-      <a href="https://www.linkedin.com/in/baptiste-sld/">LinkedIn</a>
-      <a href="https://scholar.google.com/citations?user=kPxgLBkAAAAJ&amp;hl=fr">Google Scholar</a>
+  <p class="tagline rise" style="--d:0">
+    <span>Competition enforcement</span>
+    <span>runs on evidence.</span>
+    <span><em>I help gather it and make sense of it.</em></span>
+  </p>
+  <div class="who">
+    <img class="logo rise" style="--d:1" src="bs_logo.png" alt="Baptiste Souillard logo" width="136" height="136" onerror="this.onerror=null;this.classList.add('missing');this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E'">
+    <div class="intro rise" style="--d:2">
+      <h1>Baptiste Souillard</h1>
+      <p>Senior Economist, Chief Economist Team, Belgian&nbsp;Competition&nbsp;Authority<br>PhD in Economics, ULB · Eng in Statistics, ENSAE&nbsp;Paris</p>
     </div>
+  <div class="btns rise" style="--d:3">
+    <a class="primary" href="Resume%20Baptiste%20Souillard.pdf">Resume</a>
+    <a href="mailto:baptiste.souillard@bma-abc.be">Email</a>
+    <a href="https://www.linkedin.com/in/baptiste-sld/">LinkedIn</a>
+    <a href="https://scholar.google.com/citations?user=kPxgLBkAAAAJ&amp;hl=fr">Google Scholar</a>
   </div>
+  </div>
+
+  <div class="stats rise" style="--d:6">
+    <div><b data-stat="cases">31</b><span class="lab">competition cases</span><div class="strip" id="hero-strip"></div></div>
+    <div><b data-stat="pubs">6</b><span class="lab">articles in peer-reviewed journals</span><span class="det">alongside working papers and policy publications</span></div>
+    <div><b data-stat="awards">3</b><span class="lab">research awards</span><span class="det">from both national and international institutions</span></div>
+  </div>
+  <p class="cited rise" style="--d:7">Cited in the <i>Financial Times</i>, <i>The Economist</i>, <i>Reuters</i>, <i>Le Monde</i>, <i>De Tijd</i> and <i>L’Echo</i>, among others.</p>
 </div>
 
 <section id="about">
   <h2><span class="u">Abo</span>ut</h2>
-  <p>Competition enforcement runs on evidence. I help build it. As a Senior Economist at the Belgian Competition Authority, I co-coordinate the Merger Task Force, lead economic teams, and represent the authority at major events and conferences. I also contribute to antitrust investigations and sectoral studies, and oversee longer-term projects.</p>
-  <p>I have seen competition cases from both sides of the table: first at Compass Lexecon, now at the authority. Before that, I completed a PhD on international trade and corporate taxation, during which I worked with the French Council of Economic Analysis and the United Nations. My academic research was recognized by:</p>
-  <ul>
-    <li>the Belgian Fund for Scientific Research (best PhD dissertation across all fields of science);</li>
-    <li>the Academy of International Business and UNCTAD (best research on international investment and development); and</li>
-    <li>the International Tax Observatory (young researcher award).</li>
-  </ul>
+  <p>As a Senior Economist at the Belgian Competition Authority, I co-coordinate the Merger Task Force, lead economic teams, and represent the authority at major events and conferences. I also contribute to antitrust investigations and sectoral studies, and oversee longer-term projects.</p>
+  <p>I have seen competition cases from both sides of the table: first at Compass Lexecon, now at the authority. Before that, I completed a PhD on international trade and corporate taxation, during which I worked with the French Council of Economic Analysis and the United Nations. My academic research has been recognized with three awards.</p>
+  <div class="awards">
+    <div class="award"><b>Best research work on international investment and development</b><span class="org">Academy of International Business & United Nations</span></div>
+    <div class="award"><b>Best PhD dissertation across all fields of science</b><span class="org">Belgian Fund for Scientific Research</span></div>
+    <div class="award"><b>Young researcher award</b><span class="org">International Tax Observatory</span></div>
+  </div>
 </section>
 
 <section id="cases" class="cases">
@@ -224,182 +309,145 @@
 
 <section id="research">
   <h2><span class="u">Res</span>earch</h2>
-
-  <h3>Publications</h3>
-
-  <div class="entry">
-    <div>
+  <div class="group">
+    <h3>Publications</h3>
+    <div class="list" id="pubs">
+    <div class="entry">
+      <span class="venue">Economics Letters</span>
       <a class="t" href="https://doi.org/10.1016/j.econlet.2024.111885">Unilateral Effects of Mergers with Price Regulation and Quality Competition</a>
-      <p class="meta"><i>Economics Letters</i></p>
       <details><summary>Abstract</summary><p>Merger screening tools are increasingly used in the review of horizontal mergers. They offer insights into the firms’ incentives to increase prices post-transaction. This paper proposes a new indicator, the Quality Reduction Incentive (QRI) index, that can be applied when competition is based on quality rather than prices, as in some healthcare and higher education markets. It represents the minimum percentage reduction in marginal costs necessary to eliminate the merging firms’ incentives to lower quality. Therefore, it can be directly compared to the cost efficiency gains claimed by the parties. Two versions of the QRI index are provided. The first one ignores the feedback effects between the parties, while the second one, more comprehensive, incorporates these interactions. The paper then explains how antitrust authorities can apply this tool with relatively little data.</p></details>
     </div>
-  </div>
-
-  <div class="entry">
-    <div>
+    <div class="entry">
+      <span class="venue">Journal of Economic Behavior and Organization</span>
       <a class="t" href="https://doi.org/10.1016/j.jebo.2022.09.021">Intra-Industry Spillovers of Profit Shifting and Investments in Tax Havens</a>
-      <p class="meta"><i>Journal of Economic Behavior and Organization</i></p>
       <details><summary>Abstract</summary><p>Do firms replicate the tax avoidance schemes of their peers? The present paper provides evidence along these lines. An event study shows that a US-listed enterprise is more likely to enter a specific tax haven if another US-listed enterprise operating in the same sector already owns subsidiaries in that tax haven. The inclusion of three-way fixed effects, the absence of pre-trends, and several robustness checks consolidate the results. Moreover, profit shifting spillovers vary over time, across sectors, and by tax haven. The findings suggest that aggressive tax planning strategies spread within industries and carry policy implications.</p></details>
     </div>
-  </div>
-
-  <div class="entry">
-    <div>
+    <div class="entry">
+      <span class="venue">International Tax and Public Finance</span>
       <a class="t" href="https://doi.org/10.1007/s10797-026-09967-3">Profit Shifting, Employee Pay, and Inequalities</a>
-      <p class="meta"><i>International Tax and Public Finance</i></p>
       <details><summary>Abstract</summary><p>Corporate tax avoidance is regularly blamed for aggravating income inequalities. However, systematic evidence in this direction is still lacking. The present study addresses that gap by exploring the effect of profit shifting on employee pay among S&amp;P 1500 companies. It shows that this effect indeed varies across occupations. Chief executive officers and chief financial officers receive higher compensations when their firm starts operating in tax havens. Non-executive employees, if anything, see their wages fall in the meantime. Furthermore, the inequality-deepening impact of firm entry into tax havens is driven by companies that reward executives on an after-tax basis and is more pronounced in intangible-intensive companies. These new findings document the distributional consequences of profit shifting. They also cast light on the evolution of income inequalities, public opinion about globalization, and ongoing debates on international tax policy.</p></details>
     </div>
-  </div>
-
-  <div class="entry">
-    <div>
+    <div class="entry">
+      <span class="venue">Transnational Corporations</span>
       <a class="t" href="https://unctad.org/system/files/official-document/diaeia2022d3a5_en.pdf">A New Framework to Assess the Fiscal Impact of a Global Minimum Tax on FDI</a>
-      <p class="meta"><i>Transnational Corporations</i>, with B. Casella</p>
+      <p class="meta">with B. Casella</p>
       <details><summary>Abstract</summary><p>The OECD agreement in principle on a global minimum corporate income tax – Pillar Two of the Base Erosion and Profit Shifting project – is a major step in international tax regulation and coordination. Yet, its consequences for foreign direct investment (FDI) have received limited attention thus far. In the present paper, the authors detail the analytical framework developed to underpin the findings of the World Investment Report 2022: International Tax Reforms and Sustainable Investment. The paper introduces the notion of FDI-level effective tax rate (ETR). Unlike standard ETRs, FDI-level ETRs embed the profit shifting schemes of multinational enterprises (MNEs). They capture not only the taxes paid on income reported in the host country of the foreign investment but also those levied on income shifted to offshore financial centres (OFCs). The effect of Pillar Two on these two components of the tax base determines the increase in the overall tax rate faced by MNEs, which ultimately affects the investment decisions of MNEs. After empirically calibrating ETRs, profit shifting and FDI-level ETRs of more than 200 countries, the authors quantify the effect of Pillar Two on FDI-level ETRs.</p></details>
     </div>
-  </div>
-
-  <div class="entry">
-    <div>
+    <div class="entry">
+      <span class="venue">Scottish Journal of Political Economy</span>
       <a class="t" href="https://doi.org/10.1111/sjpe.70026">Charting New Waters: Submarine Cables and Multinationals’ Activities in Tax Haven Islands</a>
-      <p class="meta"><i>Scottish Journal of Political Economy</i></p>
       <details><summary>Abstract</summary><p>This paper investigates whether advances in information and communication technologies facilitate global tax avoidance. Specifically, it analyzes the impact of the staggered deployment of submarine cables in tax haven islands on the behavior of US-listed corporations. Using a difference-in-differences model, the study finds that companies were significantly more likely to disclose subsidiaries in tax haven islands following the installation of submarine cables in these jurisdictions. The findings suggest that digital connectivity has enhanced the accessibility of tax haven islands, thereby enabling firms to more effectively exploit international tax differentials and anchor profits in offshore financial centers.</p></details>
     </div>
-  </div>
-
-  <div class="entry">
-    <div>
+    <div class="entry">
+      <span class="venue">Economics Letters</span>
       <a class="t" href="https://doi.org/10.1016/j.econlet.2022.110835">Corporate Tax Cuts and Firm Employment: A Match Made in Haven?</a>
-      <p class="meta"><i>Economics Letters</i></p>
       <details><summary>Abstract</summary><p>Evidence on employment responses to corporate income taxes is mixed. This paper revisits the issue in the context of corporate tax avoidance. It is now well known that multinational companies artificially register some of their profits in tax havens to reduce their tax liability. The study reveals that all other things being equal, the establishment of tax haven subsidiaries is followed by a 4 percent rise in firm employment in the subsequent years. This finding offers greater insight into how corporate income taxes affect employment levels. It also has particular resonance at a time when international tax regulation is tightening to limit the aggressive tax planning activities of large multinational companies.</p></details>
     </div>
+    </div>
   </div>
-
-  <h3>Work in progress</h3>
-
-  <div class="entry">
-    <div>
+  <div class="group">
+    <h3>Work in progress</h3>
+    <div class="list">
+    <div class="entry">
       <span class="t">Local Catchment Areas with Missing Data: The Case of Retail Pharmacies</span>
       <details><summary>Abstract</summary><p>Coming soon.</p></details>
     </div>
+    </div>
   </div>
-
-  <h3>Dormant working papers</h3>
-
-  <div class="entry">
-    <div>
-      <span class="t">Patient Choice and Hospital Admissions in Belgium</span>
+  <div class="group">
+    <h3>Working papers</h3>
+    <div class="list">
+    <div class="entry">
+      <a class="t" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5272018">Patient Choice and Hospital Admissions in Belgium</a>
       <p class="meta">with J. Coronado Hinojosa and C. Bour</p>
       <details><summary>Abstract</summary><p>What drives the hospital choice of Belgian patients? Based on a granular database of admissions at the hospital-commune level, this paper estimates a gravity model to cast light on the determinants of patient flows within Belgium. The results show that geographic distance is by far the most influential factor, explaining a significant part of the variance in the number of admissions between hospitals and communes. Its negative impact also varies with the characteristics of hospitals and communes. Furthermore, evidence reveals strong internal border effects between Flanders and Wallonia. These findings are highly relevant to health institutions responsible for regulating hospitals’ activities. They are also valuable for antitrust authorities, especially in the context of ongoing hospital consolidation, as they improve our understanding of care areas, local markets, and competition dynamics among hospitals.</p></details>
     </div>
-  </div>
-
-  <div class="entry">
-    <div>
-      <span class="t">Executive Experience and Expansion Strategies of Multinational Firms</span>
+    <div class="entry">
+      <a class="t" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3700932">Executive Experience and Expansion Strategies of Multinational Firms</a>
       <details><summary>Abstract</summary><p>What helps firms expand abroad? In line with anecdotal evidence, this paper shows that executives’ experience plays an important role in the international expansion of multinational companies. Firms that recruit executives with prior business experience in a given country are significantly more likely to establish subsidiaries there in subsequent years. This relationship is particularly pronounced for investments in low-income countries and for senior executives, such as chief operating officers. The evidence further shows that what matters is country-specific experience, rather than general international exposure, and that expertise in managing multinational activities commands a compensation premium. Overall, the findings suggest that managers accumulate valuable country-specific knowledge and that firms actively invest in this expertise to expand their operations abroad.</p></details>
     </div>
-  </div>
-
-  <div class="entry">
-    <div>
-      <span class="t">The Indirect Effect of Import Competition on Corporate Tax Avoidance</span>
+    <div class="entry">
+      <a class="t" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4083907">The Indirect Effect of Import Competition on Corporate Tax Avoidance</a>
       <details><summary>Abstract</summary><p>The effect of competition on corporate tax avoidance is theoretically unclear in the literature. To clarify this, the present paper empirically studies the impact of (trade-induced) competition on US-listed companies. It shows that competition actually fosters corporate tax avoidance. Consistent with profit shifting behavior, it also shows that the positive effect of competition on corporate tax avoidance is driven by multinational enterprises already implanted in tax havens. Competitive pressures prompt multinationals to invest in intangible assets to limit losses in sales and profits through differentiation. At the same time, such assets facilitate tax-motivated income transfers toward offshore financial centers. The findings shed light on the determinants of corporate tax avoidance and profit shifting. More generally, they help understand the decline in the average effective tax rate of US-listed firms, the ongoing backlash against large corporations and globalization, and the recent calls for reform of the international tax system.</p></details>
     </div>
-  </div>
-
-  <div class="entry">
-    <div>
-      <span class="t">International Tax Planning: Tactics, Size, and Drivers</span>
+    <div class="entry">
+      <a class="t" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4596499">International Tax Planning: Tactics, Size, and Drivers</a>
       <details><summary>Abstract</summary><p>What does the academic literature tell us about profit shifting? Ten years after the Offshore Leaks and the launch of the OECD/G20 BEPS project, our understanding of the phenomenon has considerably improved. Scholars from various fields have delved and provided valuable insights into the activities of multinational enterprises in tax havens. This literature review provides an accessible summary of the channels, magnitude, and determinants of profit shifting, intended for both generalists and specialists. It also discusses some of the main challenges and promising areas for future research.</p></details>
+    </div>
     </div>
   </div>
 </section>
 
 <section id="policy">
   <h2><span class="u">Pol</span>icy &amp; media</h2>
-
-  <div class="entry">
-    <div>
+  <div class="group">
+    <h3>Competition</h3>
+    <div class="list">
+    <div class="entry">
+      <span class="venue">Belgian Competition Authority · Merger Insights</span>
       <a class="t" href="https://www.belgiancompetition.be/sites/default/files/content/download/files/BCA%20Merger%20Insights%20Issue%2001.pdf">Merger Control Enforcement by the BCA Merger Task Force: A State-of-Play Three Years On</a>
-      <p class="meta">Belgian Competition Authority – <i>Merger Insights</i></p>
     </div>
-  </div>
-
-  <div class="entry">
-    <div>
+    <div class="entry">
+      <span class="venue">Belgian Competition Authority · CET studies</span>
       <a class="t" href="https://www.abc-bma.be/fr/propos-de-nous/publications/euromonitor-passport-data-descriptive-statistics">Recent Trends in Fast Moving Consumer Good Prices in Belgium and a Comparison with the Netherlands, France and Germany</a>
-      <p class="meta">Belgian Competition Authority – <i>CET studies</i></p>
       <p class="cov">Dissemination: <i>L’Echo, De Tijd, Concurrences, De Standaard, Le Vif, The Brussels Times, CMS Belgium, Fevia, La Libre, Le Soir, Gondola, Retail Detail</i>, etc.</p>
     </div>
+    </div>
   </div>
-
-  <div class="entry">
-    <div>
+  <div class="group">
+    <h3>International taxation</h3>
+    <div class="list">
+    <div class="entry">
+      <span class="venue">UNCTAD · World Investment Report 2022</span>
       <a class="t" href="https://unctad.org/system/files/official-document/wir2022_en.pdf">The Impact of a Global Minimum Tax on FDI</a>
-      <p class="meta"><i>World Investment Report 2022 – International Tax Reforms and Sustainable Investment</i></p>
       <p class="cov">Dissemination: <i>The Economist, Reuters, Investment Monitor, Tax Foundation, Business Standard, The Times of India</i>, etc.</p>
     </div>
-  </div>
-
-  <div class="entry">
-    <div>
+    <div class="entry">
+      <span class="venue">Focus du Conseil d’Analyse Économique</span>
       <a class="t" href="https://www.cae-eco.fr/en/taxation-minimale-des-multinationales-contours-et-quantification">Taxation of Multinationals: Design and Quantification</a>
-      <p class="meta"><i>Focus du Conseil d’Analyse Économique</i>, with S. Laffitte, J. Martin, M. Parenti, and F. Toubal</p>
+      <p class="meta">with S. Laffitte, J. Martin, M. Parenti, and F. Toubal</p>
       <p class="cov">Dissemination: <i>Financial Times, Agence France Presse, Le Monde, Tax Notes, Les Échos, Le Figaro, Libération</i>, etc.</p>
     </div>
-  </div>
-
-  <div class="entry">
-    <div>
+    <div class="entry">
+      <span class="venue">CEPII Policy Brief</span>
       <a class="t" href="http://www.cepii.fr/PDF_PUB/pb/2020/pb2020-30.pdf">International Corporate Taxation After Covid-19: Minimum Taxation as the New Normal</a>
-      <p class="meta"><i>CEPII Policy Brief</i>, with S. Laffitte, J. Martin, M. Parenti, and F. Toubal</p>
+      <p class="meta">with S. Laffitte, J. Martin, M. Parenti, and F. Toubal</p>
       <p class="cov">Dissemination: <i>Ökonomenstimme</i></p>
     </div>
-  </div>
-
-  <div class="entry">
-    <div>
+    <div class="entry">
+      <span class="venue">VoxEU column</span>
       <a class="t" href="https://voxeu.org/article/minimum-effective-tax-rate-global-multinational-profits">Minimum Effective Tax Rate on Global Multinational Profits</a>
-      <p class="meta"><i>VoxEU column</i>, with S. Laffitte, J. Martin, M. Parenti, and F. Toubal</p>
+      <p class="meta">with S. Laffitte, J. Martin, M. Parenti, and F. Toubal</p>
     </div>
-  </div>
-
-  <div class="entry">
-    <div>
+    <div class="entry">
+      <span class="venue">Libération</span>
       <a class="t" href="https://www.liberation.fr/debats/2020/04/16/une-taxation-minimale-des-multinationales-pour-enrayer-l-evitement-fiscal_1785415">Une Taxation Minimale des Multinationales pour Enrayer l’Évitement Fiscal</a>
-      <p class="meta"><i>Libération</i>, with S. Laffitte, J. Martin, M. Parenti, and F. Toubal</p>
+      <p class="meta">with S. Laffitte, J. Martin, M. Parenti, and F. Toubal</p>
     </div>
-  </div>
-
-  <div class="entry">
-    <div>
+    <div class="entry">
+      <span class="venue">Duke University School of Law FinReg Blog</span>
       <a class="t" href="https://sites.law.duke.edu/thefinregblog/2020/10/12/how-import-competition-contributes-to-corporate-tax-avoidance/">How Import Competition Contributes to Corporate Tax Avoidance</a>
-      <p class="meta"><i>Duke University School of Law FinReg Blog</i></p>
     </div>
-  </div>
-
-  <div class="entry">
-    <div>
+    <div class="entry">
+      <span class="venue">Focus du Conseil d’Analyse Économique</span>
       <a class="t" href="https://www.cae-eco.fr/staticfiles/pdf/cae-focus036-en.pdf">Profit Shifting in France: Evidence from Firm-level Administrative Databases</a>
-      <p class="meta"><i>Focus du Conseil d’Analyse Économique</i>, with S. Laffitte, M. Parenti, and F. Toubal</p>
+      <p class="meta">with S. Laffitte, M. Parenti, and F. Toubal</p>
       <p class="cov">Dissemination: <i>Financial Times, Agence France Presse, Le Monde, Les Échos, L’Express, La Tribune, Le Parisien, Le Figaro</i>, etc.</p>
     </div>
-  </div>
-
-  <div class="entry">
-    <div>
+    <div class="entry">
+      <span class="venue">Focus du Conseil d’Analyse Économique</span>
       <a class="t" href="https://www.cae-eco.fr/staticfiles/pdf/cae-focus038.pdf">Quel Reporting Pays par Pays pour les Futures Réformes&#8239;?</a>
-      <p class="meta"><i>Focus du Conseil d’Analyse Économique</i>, with S. Delpeuch, S. Laffitte, M. Parenti, H. Paris, and F. Toubal</p>
+      <p class="meta">with S. Delpeuch, S. Laffitte, M. Parenti, H. Paris, and F. Toubal</p>
+    </div>
     </div>
   </div>
 </section>
 
 <section id="contact">
   <h2><span class="u">Con</span>tact</h2>
-  <dl>
-    <dt>Email</dt><dd><a href="mailto:baptiste.souillard@bma-abc.be">baptiste.souillard@bma-abc.be</a></dd>
-  </dl>
+  <div class="links">
+    <a href="mailto:baptiste.souillard@bma-abc.be">baptiste.souillard@bma-abc.be</a>
+  </div>
 </section>
 
 </main>
@@ -410,8 +458,24 @@
 
 <div class="tip" id="cases-tip" role="tooltip"></div>
 <script>
-/* Ancrages : décalage = hauteur réelle du header (la nav peut passer sur 2 lignes en mobile). */
-(function(){const h=document.querySelector("header"),f=()=>document.documentElement.style.setProperty("--sm",(h.offsetHeight+10)+"px");f();addEventListener("resize",f);document.fonts&&document.fonts.ready.then(f);})();
+/* Header : décalage des ancres = hauteur réelle (la nav peut passer sur 2 lignes en mobile), état "scrolled", section active. */
+(function(){
+  const h=document.querySelector("header"), root=document.documentElement;
+  const f=()=>root.style.setProperty("--sm",(h.offsetHeight+10)+"px");
+  f(); addEventListener("resize",f); document.fonts&&document.fonts.ready.then(f);
+  const links=[...document.querySelectorAll('nav a[href^="#"]:not(.brand)')];
+  const secs=links.map(a=>document.getElementById(a.hash.slice(1))).filter(Boolean);
+  let ticking=false;
+  const update=()=>{
+    ticking=false;
+    h.classList.toggle("scrolled",scrollY>8);
+    let cur=null; const y=innerHeight*.4;
+    secs.forEach(s=>{ if(s.getBoundingClientRect().top<=y) cur=s; });
+    if(innerHeight+scrollY>=root.scrollHeight-2) cur=secs.at(-1);
+    links.forEach(a=>a.classList.toggle("active",!!cur&&a.hash==="#"+cur.id));
+  };
+  update(); addEventListener("scroll",()=>{ if(!ticking){ ticking=true; requestAnimationFrame(update); } },{passive:true});
+})();
 
 /* ===== Cases — À ÉDITER =====
    Une ligne = un dossier : [secteur, type, statut].
@@ -460,15 +524,15 @@ const GROUP_BELOW = 0;
 
 /* Mergers, dans l'ordre d'affichage. c = couleur (variables --m1/--m2/--m3 définies dans le CSS) ; null = contour seul. */
 const MERGER = [
-  {id:"simplified", label:"Simplified procedure, cleared without remedies",                tip:"simplified procedure, cleared without remedies", c:"--m1"},
-  {id:"complete",   label:"Complete procedure, cleared without remedies", tip:"complete procedure, cleared without remedies",   c:"--m2"},
-  {id:"remedies",   label:"Complete procedure, cleared with remedies",    tip:"complete procedure, cleared with remedies",      c:"--m3"},
-  {id:"other",      label:"Withdrawn, confidential or other",     tip:"withdrawn, confidential or other",               c:null}
+  {id:"simplified", label:"Simplified procedure, cleared without remedies", tip:"simplified procedure, cleared without remedies", c:"--m1"},
+  {id:"complete",   label:"Complete procedure, cleared without remedies",   tip:"complete procedure, cleared without remedies",   c:"--m2"},
+  {id:"remedies",   label:"Complete procedure, cleared with remedies",      tip:"complete procedure, cleared with remedies",      c:"--m3"},
+  {id:"other",      label:"Withdrawn, confidential or other",               tip:"withdrawn, confidential or other",               c:null}
 ];
 const TYPES = [
-  {id:"merger",    label:"Merger cases",                  one:"merger case",          many:"merger cases"},
-  {id:"antitrust", label:"Antitrust cases",          one:"antitrust case",          many:"antitrust cases"},
-  {id:"other",     label:"Other cases",              one:"other case",             many:"other cases"}
+  {id:"merger",    label:"Merger cases",    one:"merger case",    many:"merger cases"},
+  {id:"antitrust", label:"Antitrust cases", one:"antitrust case", many:"antitrust cases"},
+  {id:"other",     label:"Other cases",     one:"other case",     many:"other cases"}
 ];
 
 (function(){
@@ -498,11 +562,18 @@ const TYPES = [
   const tot=s=>TYPES.reduce((n,t)=>n+bySec[s][t.id].length,0);
   const secs=Object.keys(bySec).sort((a,b)=>isOther(a)-isOther(b)||tot(b)-tot(a)||a.localeCompare(b));
   const rank=o=>MERGER.findIndex(x=>x.id===o);
+  const typeRank=t=>TYPES.findIndex(x=>x.id===t);
 
   // Phrase d'intro
   const parts=TYPES.filter(t=>byType[t.id]).map(t=>`${byType[t.id]} ${byType[t.id]===1?t.one:t.many}`);
   const list=parts.length>1?parts.slice(0,-1).join(", ")+" and "+parts.at(-1):parts[0];
   $("cases-lead").textContent=`${LEAD_INTRO}${cases.length} competition cases across ${nSec} sectors: ${list}.`+(LEAD_NOTE?" "+LEAD_NOTE:"");
+
+  // Chiffres clés du hero (calculés, jamais à mettre à jour à la main)
+  const stat=(k,v)=>{ const e=document.querySelector(`[data-stat="${k}"]`); if(e) e.textContent=v; };
+  stat("cases",cases.length);
+  stat("pubs",document.querySelectorAll("#pubs .entry").length);
+  stat("awards",document.querySelectorAll(".award").length);
 
   // Tooltip
   const tip=$("cases-tip");
@@ -514,29 +585,58 @@ const TYPES = [
   document.addEventListener("click",hide);
   const hover=(e,title,line)=>{ e.addEventListener("pointerenter",()=>show(e,title,line)); e.addEventListener("pointerleave",hide);
                                 e.addEventListener("click",ev=>{ev.stopPropagation(); show(e,title,line);}); };
+  const mark=(s,t,o,extra)=>{
+    const k=el("span","m"+(t==="merger"?"":" dot")+(extra||""));
+    if(t==="merger"){ k.dataset.o="merger:"+o; paint.merger(k,M[o]); hover(k,s,"Merger, "+M[o].tip); }
+    else if(t==="antitrust"){ k.dataset.o="antitrust"; paint.antitrust(k); hover(k,s,"Antitrust"); }
+    else { k.dataset.o="other"; paint.other(k); hover(k,s,"Other case"); }
+    return k;
+  };
 
-  // Une ligne par secteur : mergers (par statut), puis antitrust, puis other
-  const m=$("cases-matrix");
+  // Hero : une case = un dossier, triés par type, statut, puis secteur (même ordre que la matrice dépliée)
+  const secIdx=Object.fromEntries(secs.map((s,i)=>[s,i])), key=(t,o)=>t==="merger"?"merger:"+o:t;
+  const heroOrder=[...cases].sort((a,b)=>typeRank(a[1])-typeRank(b[1])||rank(a[2])-rank(b[2])||secIdx[a[0]]-secIdx[b[0]]);
+  const start={}; heroOrder.forEach(([s,t,o],i)=>{ const k=key(t,o); if(!(k in start)) start[k]=i; });
+  const strip=$("hero-strip");
+  strip.setAttribute("role","img"); strip.setAttribute("aria-label",`${cases.length} competition cases`);
+  heroOrder.forEach(([s,t,o],i)=>{
+    const k=mark(s,t,o); k.style.setProperty("--i",i); strip.append(k);
+  });
+
+  // Matrice : une ligne par secteur — mergers (par statut), puis antitrust, puis other
+  const m=$("cases-matrix"), used={};
   secs.forEach(s=>{
-    m.append(el("div","sec",s.replace(/\//g,"/\u200b")));
+    m.append(el("div","sec",s.replace(/\//g,"/​")));
     const c=el("div","cell");
     const desc=TYPES.filter(t=>bySec[s][t.id].length).map(t=>{const n=bySec[s][t.id].length; return `${n} ${n===1?t.one:t.many}`;}).join(", ");
     c.setAttribute("role","img"); c.setAttribute("aria-label",desc);
     TYPES.forEach(t=>{
       const list=t.id==="merger"?[...bySec[s].merger].sort((a,b)=>rank(a)-rank(b)):bySec[s][t.id];
-      list.forEach((o,i)=>{
-        const k=el("span","m"+(t.id==="merger"?"":" dot")+(i===0&&c.childElementCount?" gap":""));
-        if(t.id==="merger"){ k.dataset.o="merger:"+o; paint.merger(k,M[o]); hover(k,s,"Merger, "+M[o].tip); }
-        else if(t.id==="antitrust"){ k.dataset.o="antitrust"; paint.antitrust(k); hover(k,s,"Antitrust"); }
-        else { k.dataset.o="other"; paint.other(k); hover(k,s,"Other case"); }
-        c.append(k);
-      });
+      list.forEach((o,i)=>{ const k=mark(s,t.id,o,i===0&&c.childElementCount?" gap":""), kk=key(t.id,o); k.dataset.h=start[kk]+(used[kk]=(used[kk]??-1)+1); c.append(k); });
     });
     m.append(c);
   });
 
+  // Dépliage : à l'arrivée sur la section, les cases partent alignées comme dans le hero puis rejoignent leur secteur
+  const sec=document.querySelector(".cases"), sq=[...m.querySelectorAll(".m")];
+  const finish=()=>sec.classList.add("in","done");
+  const unfold=()=>{
+    const W=m.getBoundingClientRect(), first=m.querySelector(".cell .m").getBoundingClientRect();
+    const pitch=first.width+4, per=Math.max(1,Math.floor((W.width+4)/pitch));
+    sq.forEach(k=>{ const r=k.getBoundingClientRect(), h=+k.dataset.h;
+      k.style.transition="none";
+      k.style.transform=`translate(${W.left+(h%per)*pitch-r.left}px,${first.top+Math.floor(h/per)*pitch-r.top}px)`; });
+    sec.classList.add("in"); m.offsetWidth;
+    sq.forEach(k=>{ const h=+k.dataset.h;
+      k.style.transition=`transform .9s cubic-bezier(.65,0,.25,1) ${450+h*12}ms`; k.style.transform="";
+      k.addEventListener("transitionend",()=>{ k.style.transition=""; },{once:true}); });
+    setTimeout(()=>sec.classList.add("done"),750);
+  };
+  if(!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches||!sq.length) finish();
+  else { const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); unfold(); } },{threshold:.35}); io.observe(m); }
+
   // Légende (survol / focus = surbrillance, clic = épingler)
-  const root=document.querySelector(".cases"), lg=$("cases-legend"); let pinned=null;
+  const root=sec, lg=$("cases-legend"); let pinned=null;
   const hl=id=>{ root.classList.toggle("hl",!!id); root.querySelectorAll(".m").forEach(e=>e.classList.toggle("on",e.dataset.o===id)); };
   const item=(row,key,label,n,paintFn,dot)=>{
     const b=el("button"); b.type="button"; b.setAttribute("aria-pressed","false"); b.setAttribute("aria-label",`${label||T[key].label}: ${n}`);
