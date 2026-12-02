@@ -49,11 +49,14 @@
      Espacements : 2 · 4 · 8 · 12 · 24 · 32px. */
   :root{
     --bg:#fcfcfa; --fg:#1c1d21; --muted:#686a72; --accent:#1b2f5e; --line:#e6e4df;
+    /* Cases : bleu et bordeaux du logo (#2f3b87, #4c0e11), paliers bien séparés */
+    --m1:#9aa5df; --m2:#5f6cbf; --m3:#2f3b87; --at:#7a161d;
     --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
     --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   }
   @media (prefers-color-scheme: dark){
-    :root{ --bg:#15161a; --fg:#e9e9ec; --muted:#9c9ea7; --accent:#9db3e0; --line:#2a2c32; }
+    :root{ --bg:#15161a; --fg:#e9e9ec; --muted:#9c9ea7; --accent:#9db3e0; --line:#2a2c32;
+           --m1:#48539a; --m2:#7482d4; --m3:#b4bff7; --at:#d0646c; }
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -85,7 +88,7 @@
   .btns a:hover{text-decoration:none;opacity:.85}
 
   /* Sections */
-  section{padding-top:32px;scroll-margin-top:56px}
+  section{padding-top:32px;scroll-margin-top:var(--sm,56px)}
   h2{font-size:1.55rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;margin:0 0 12px}
   h3{font-size:1.1rem;font-weight:400;font-style:italic;color:var(--muted);line-height:1.25;margin:18px 0 8px}
   h2 + h3{margin-top:0}
@@ -109,6 +112,35 @@
   details[open] summary::before{transform:rotate(90deg)}
   details p{margin:4px 0 0;font-size:.9rem;line-height:1.55}
 
+  /* Cases */
+  .cases-lead{margin:0 0 16px}
+  .cm,.lg{display:grid;grid-template-columns:200px 1fr;column-gap:20px;font-family:var(--sans);letter-spacing:0}
+  .cm .sec,.cm .cell{border-top:1px solid var(--line);padding:7px 0}
+  .cm .sec:nth-last-child(2),.cm .cell:last-child{border-bottom:1px solid var(--line)}
+  .cm .sec{font-size:14px;line-height:1.35;color:var(--muted)}
+  .cm .cell{display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start}
+  .m{position:relative;flex:none;width:14px;height:14px;border-radius:2px;margin-top:1px;transition:opacity .15s,transform .15s}
+  .m::after{content:"";position:absolute;inset:-2px}
+  .m.dot{border-radius:50%}
+  .m.gap{margin-left:8px}
+  .m:hover{transform:scale(1.15)}
+  .cases.hl .m:not(.on){opacity:.15}
+
+  .lg{margin-top:12px;row-gap:6px}
+  .lg .lk{font-size:12.5px;line-height:1.5;color:var(--muted)}
+  .lg .row{display:flex;flex-wrap:wrap;gap:6px 20px}
+  .lg button{all:unset;cursor:pointer;display:inline-flex;align-items:flex-start;gap:7px;font-size:12.5px;line-height:1.5;color:var(--muted);border-radius:2px}
+  .lg button:hover,.lg button[aria-pressed="true"]{color:var(--fg)}
+  .lg button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .lg i{width:10px;height:10px;border-radius:2px;flex:none;margin-top:4px}
+  .lg i.dot{border-radius:50%}
+  .lg b{font-weight:500;color:var(--fg);font-variant-numeric:tabular-nums;margin-left:5px}
+
+  .tip{position:fixed;z-index:20;pointer-events:none;max-width:240px;padding:6px 10px;border-radius:4px;
+       background:var(--fg);color:var(--bg);font:12.5px/1.45 var(--sans);opacity:0;transition:opacity .1s;transform:translate(-50%,calc(-100% - 10px))}
+  .tip.show{opacity:1}
+  .tip b{display:block;font-weight:500}
+
   /* Contact */
   dl{display:grid;grid-template-columns:110px 1fr;gap:4px 16px;align-items:baseline;margin:0}
   dt{font-size:14px;color:var(--muted)}
@@ -123,14 +155,17 @@
   footer .mark:hover img{opacity:.75}
 
   @media (max-width:560px){
-    nav{gap:6px 16px;padding:10px 24px}
+    nav{gap:6px 12px;padding:10px 24px;font-size:13.5px}
     nav .brand{flex-basis:100%}
     nav .nav-cv{display:none}
-    section{scroll-margin-top:84px}
+    section{scroll-margin-top:var(--sm,84px)}
     .hero{grid-template-columns:1fr;gap:16px;padding-top:24px}
     .hero img{width:150px;height:150px}
     h1{font-size:2.1rem}
     dl{grid-template-columns:90px 1fr}
+    .cm,.lg{grid-template-columns:112px 1fr;column-gap:12px}
+    .m{width:12px;height:12px;margin-top:2px}
+    .m.gap{margin-left:6px}
   }
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
@@ -144,6 +179,7 @@
   <nav>
     <span class="brand">Baptiste Souillard</span>
     <a href="#about">About</a>
+    <a href="#cases">Competition practice</a>
     <a href="#research">Research</a>
     <a href="#policy">Policy &amp; media</a>
     <a href="#contact">Contact</a>
@@ -177,6 +213,13 @@
     <li>the United Nations (best research work on international investment and development); and</li>
     <li>the International Tax Observatory (young researcher award).</li>
   </ul>
+</section>
+
+<section id="cases" class="cases">
+  <h2><span class="u">Com</span>petition practice</h2>
+  <p class="cases-lead" id="cases-lead"></p>
+  <div class="cm" id="cases-matrix"></div>
+  <div class="lg" id="cases-legend"></div>
 </section>
 
 <section id="research">
@@ -364,6 +407,160 @@
 <footer>
   <p>© 2019–2026 Baptiste Souillard. The views expressed are mine and do not necessarily reflect those of the Belgian Competition Authority.</p>
 </footer>
+
+<div class="tip" id="cases-tip" role="tooltip"></div>
+<script>
+/* Ancrages : décalage = hauteur réelle du header (la nav peut passer sur 2 lignes en mobile). */
+(function(){const h=document.querySelector("header"),f=()=>document.documentElement.style.setProperty("--sm",(h.offsetHeight+10)+"px");f();addEventListener("resize",f);document.fonts&&document.fonts.ready.then(f);})();
+
+/* ===== Cases — À ÉDITER =====
+   Une ligne = un dossier : [secteur, type, statut].
+   type : "merger" | "antitrust" | "other".
+   statut uniquement pour les mergers : "simplified" | "complete" | "remedies" | "other".
+   Le secteur "Other" est toujours affiché en dernier et n'est pas compté dans le nombre de secteurs. */
+const CASES = [
+  ["IT & software","merger","simplified"],
+  ["Financial services","antitrust"],
+  ["Automotive","antitrust"],
+  ["Automotive","merger","complete"],
+  ["Automotive","merger","simplified"],
+  ["Automotive","antitrust"],
+  ["Industrial goods & materials","merger","other"],
+  ["Consumer goods","merger","other"],
+  ["Consumer goods","merger","simplified"],
+  ["Healthcare","merger","other"],
+  ["Healthcare","merger","other"],
+  ["Healthcare","merger","other"],
+  ["Healthcare","merger","complete"],
+  ["Healthcare","merger","other"],
+  ["Healthcare","merger","remedies"],
+  ["Healthcare","merger","complete"],
+  ["HR services","merger","simplified"],
+  ["HR services","merger","simplified"],
+  ["Media","merger","remedies"],
+  ["Healthcare","merger","simplified"],
+  ["Healthcare","antitrust"],
+  ["Healthcare","merger","remedies"],
+  ["Healthcare","merger","simplified"],
+  ["Real estate","merger","remedies"],
+  ["Transport & logistics","merger","simplified"],
+  ["Transport & logistics","merger","simplified"],
+  ["Transport & logistics","merger","other"],
+  ["Transport & logistics","merger","other"],
+  ["Energy & water","merger","remedies"],
+  ["Energy & water","merger","complete"],
+  ["Healthcare","merger","other"]
+];
+/* Début de la phrase d'intro (suivi du nombre de dossiers). */
+const LEAD_INTRO = "Throughout my years in economic consulting and competition enforcement, I have worked on ";
+/* Phrase ajoutée après l'intro (laisser "" pour aucune). */
+const LEAD_NOTE = "Other work, such as sector inquiries and the monitoring of remedies, is not included.";
+/* Secteurs avec moins de N dossiers regroupés dans "Other" (0 = pas de regroupement). */
+const GROUP_BELOW = 0;
+
+/* Mergers, dans l'ordre d'affichage. c = couleur (variables --m1/--m2/--m3 définies dans le CSS) ; null = contour seul. */
+const MERGER = [
+  {id:"simplified", label:"Simplified procedure, cleared without remedies",                tip:"simplified procedure, cleared without remedies", c:"--m1"},
+  {id:"complete",   label:"Complete procedure, cleared without remedies", tip:"complete procedure, cleared without remedies",   c:"--m2"},
+  {id:"remedies",   label:"Complete procedure, cleared with remedies",    tip:"complete procedure, cleared with remedies",      c:"--m3"},
+  {id:"other",      label:"Withdrawn, confidential or other",     tip:"withdrawn, confidential or other",               c:null}
+];
+const TYPES = [
+  {id:"merger",    label:"Merger cases",                  one:"merger case",          many:"merger cases"},
+  {id:"antitrust", label:"Antitrust cases",          one:"antitrust case",          many:"antitrust cases"},
+  {id:"other",     label:"Other cases",              one:"other case",             many:"other cases"}
+];
+
+(function(){
+  const $=id=>document.getElementById(id), el=(t,c,txt)=>{const e=document.createElement(t); if(c) e.className=c; if(txt!=null) e.textContent=txt; return e;};
+  const M=Object.fromEntries(MERGER.map(o=>[o.id,o])), T=Object.fromEntries(TYPES.map(t=>[t.id,t]));
+  const grey="color-mix(in srgb,var(--muted) 60%,var(--bg))";
+  const paint={
+    merger:(e,o)=>{ if(o.c) e.style.background=`var(${o.c})`; else e.style.boxShadow="inset 0 0 0 1.5px var(--m3)"; },
+    antitrust:e=>{ e.style.background="var(--at)"; },
+    other:e=>{ e.style.boxShadow="inset 0 0 0 1.5px "+grey; }
+  };
+  const isOther=s=>s.toLowerCase()==="other";
+  let cases=CASES.filter(([s,t,o])=>{
+    const ok=s&&T[t]&&(t==="merger"?!!M[o]:true);
+    if(!ok) console.warn("Case ignoré :",[s,t,o]); return ok; });
+
+  // Secteurs (comptés avant regroupement éventuel)
+  const nSec=new Set(cases.map(c=>c[0]).filter(s=>!isOther(s))).size;
+  if(GROUP_BELOW>0){
+    const n={}; cases.forEach(([s])=>n[s]=(n[s]||0)+1);
+    cases=cases.map(([s,t,o])=>[n[s]<GROUP_BELOW?"Other":s,t,o]);
+  }
+
+  // Agrégats
+  const bySec={}, byType={merger:0,antitrust:0,other:0}, byOut={};
+  cases.forEach(([s,t,o])=>{ (bySec[s]??={merger:[],antitrust:[],other:[]})[t].push(o); byType[t]++; if(t==="merger") byOut[o]=(byOut[o]||0)+1; });
+  const tot=s=>TYPES.reduce((n,t)=>n+bySec[s][t.id].length,0);
+  const secs=Object.keys(bySec).sort((a,b)=>isOther(a)-isOther(b)||tot(b)-tot(a)||a.localeCompare(b));
+  const rank=o=>MERGER.findIndex(x=>x.id===o);
+
+  // Phrase d'intro
+  const parts=TYPES.filter(t=>byType[t.id]).map(t=>`${byType[t.id]} ${byType[t.id]===1?t.one:t.many}`);
+  const list=parts.length>1?parts.slice(0,-1).join(", ")+" and "+parts.at(-1):parts[0];
+  $("cases-lead").textContent=`${LEAD_INTRO}${cases.length} competition cases across ${nSec} sectors: ${list}.`+(LEAD_NOTE?" "+LEAD_NOTE:"");
+
+  // Tooltip
+  const tip=$("cases-tip");
+  const show=(e,title,line)=>{ tip.replaceChildren(el("b",null,title), document.createTextNode(line));
+    const r=e.getBoundingClientRect(), w=tip.offsetWidth/2+8;
+    tip.style.left=Math.min(Math.max(r.left+r.width/2,w),innerWidth-w)+"px"; tip.style.top=r.top+"px"; tip.classList.add("show"); };
+  const hide=()=>tip.classList.remove("show");
+  addEventListener("scroll",hide,{passive:true});
+  document.addEventListener("click",hide);
+  const hover=(e,title,line)=>{ e.addEventListener("pointerenter",()=>show(e,title,line)); e.addEventListener("pointerleave",hide);
+                                e.addEventListener("click",ev=>{ev.stopPropagation(); show(e,title,line);}); };
+
+  // Une ligne par secteur : mergers (par statut), puis antitrust, puis other
+  const m=$("cases-matrix");
+  secs.forEach(s=>{
+    m.append(el("div","sec",s.replace(/\//g,"/\u200b")));
+    const c=el("div","cell");
+    const desc=TYPES.filter(t=>bySec[s][t.id].length).map(t=>{const n=bySec[s][t.id].length; return `${n} ${n===1?t.one:t.many}`;}).join(", ");
+    c.setAttribute("role","img"); c.setAttribute("aria-label",desc);
+    TYPES.forEach(t=>{
+      const list=t.id==="merger"?[...bySec[s].merger].sort((a,b)=>rank(a)-rank(b)):bySec[s][t.id];
+      list.forEach((o,i)=>{
+        const k=el("span","m"+(t.id==="merger"?"":" dot")+(i===0&&c.childElementCount?" gap":""));
+        if(t.id==="merger"){ k.dataset.o="merger:"+o; paint.merger(k,M[o]); hover(k,s,"Merger, "+M[o].tip); }
+        else if(t.id==="antitrust"){ k.dataset.o="antitrust"; paint.antitrust(k); hover(k,s,"Antitrust"); }
+        else { k.dataset.o="other"; paint.other(k); hover(k,s,"Other case"); }
+        c.append(k);
+      });
+    });
+    m.append(c);
+  });
+
+  // Légende (survol / focus = surbrillance, clic = épingler)
+  const root=document.querySelector(".cases"), lg=$("cases-legend"); let pinned=null;
+  const hl=id=>{ root.classList.toggle("hl",!!id); root.querySelectorAll(".m").forEach(e=>e.classList.toggle("on",e.dataset.o===id)); };
+  const item=(row,key,label,n,paintFn,dot)=>{
+    const b=el("button"); b.type="button"; b.setAttribute("aria-pressed","false"); b.setAttribute("aria-label",`${label||T[key].label}: ${n}`);
+    const sw=el("i",dot?"dot":null); paintFn(sw); const tx=el("span",null,label); const nb=el("b",null,n); if(!label) nb.style.marginLeft="0"; tx.append(nb); b.append(sw,tx);
+    b.addEventListener("pointerenter",()=>{ if(!pinned) hl(key); });
+    b.addEventListener("pointerleave",()=>{ if(!pinned) hl(null); });
+    b.addEventListener("focus",()=>{ if(!pinned) hl(key); });
+    b.addEventListener("blur",()=>{ if(!pinned) hl(null); });
+    b.addEventListener("click",ev=>{ ev.stopPropagation(); pinned=pinned===key?null:key;
+      lg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b&&!!pinned))); hl(pinned); });
+    row.append(b);
+  };
+  if(byType.merger){
+    const r=el("div","row"); lg.append(el("span","lk","Mergers"), r);
+    MERGER.filter(o=>byOut[o.id]).forEach(o=>item(r,"merger:"+o.id,o.label,byOut[o.id],e=>paint.merger(e,o),false));
+  }
+  // Autres types : une ligne par type, libellé dans la colonne de gauche (comme « Mergers »)
+  TYPES.filter(t=>t.id!=="merger"&&byType[t.id]).forEach(t=>{
+    const r=el("div","row"); lg.append(el("span","lk",t.id==="antitrust"?"Antitrust":"Other"), r);
+    item(r,t.id,"",byType[t.id],paint[t.id],true);
+  });
+
+})();
+</script>
 
 </body>
 </html>
